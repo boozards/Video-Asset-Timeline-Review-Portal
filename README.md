@@ -1,6 +1,6 @@
 # Cloud Video Ingest & Timeline Review Portal
 
-A high-fidelity, full-stack collaborative video review and media asset management portal. This project is inspired by **Adobe Premiere Pro** and the **Adobe Video Cloud Services** infrastructure. It was built as a 1-day preparation project for the **Adobe Digital Video Audio (DVA) Software Engineer** role to demonstrate expertise in React, TypeScript, Spring Boot, Hibernate JPA, concurrent thread scheduling, and test automation.
+A high-fidelity, full-stack collaborative video review and media asset management portal. 
 
 ---
 
