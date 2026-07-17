@@ -55,8 +55,7 @@ export default function App() {
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [newAssetName, setNewAssetName] = useState('');
   const [newAssetDesc, setNewAssetDesc] = useState('');
-  const [newAssetUrl, setNewAssetUrl] = useState('https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4'); // default preset
-  const [newAssetDuration, setNewAssetDuration] = useState(15.0);
+  const [newAssetFile, setNewAssetFile] = useState<File | null>(null);
 
   // Hover markers
   const [hoveredComment, setHoveredComment] = useState<Comment | null>(null);
@@ -230,21 +229,18 @@ export default function App() {
   // Create Video Project
   const handleCreateAsset = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newAssetName.trim()) return;
+    if (!newAssetName.trim() || !newAssetFile) return;
 
     setIsActionLoading(true);
-    const assetPayload = {
-      name: newAssetName.trim(),
-      description: newAssetDesc.trim(),
-      videoUrl: newAssetUrl,
-      durationInSeconds: newAssetDuration
-    };
+    const formData = new FormData();
+    formData.append('file', newAssetFile);
+    formData.append('name', newAssetName.trim());
+    formData.append('description', newAssetDesc.trim());
 
     try {
       const response = await fetch(`${API_BASE}/assets`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(assetPayload)
+        body: formData
       });
       if (response.ok) {
         const createdAsset: VideoAsset = await response.json();
@@ -252,6 +248,7 @@ export default function App() {
         // Clear inputs
         setNewAssetName('');
         setNewAssetDesc('');
+        setNewAssetFile(null);
         // Refresh list and select the new asset
         await fetchAssets(false);
         setSelectedAsset(createdAsset);
@@ -726,35 +723,20 @@ export default function App() {
                 />
               </div>
 
-              {/* Stock Presets selector */}
+              {/* File Upload selector */}
               <div className="form-group">
-                <label className="form-label">Select Video Source (Stock presets)</label>
-                <select 
-                  className="form-input"
-                  value={newAssetUrl}
+                <label className="form-label">Select Video File (.mp4)</label>
+                <input 
+                  type="file"
+                  accept="video/*,.mp4,.mov"
                   onChange={(e) => {
-                    setNewAssetUrl(e.target.value);
-                    // Match default durations for seamless timeline resolution
-                    if (e.target.value.includes('Joyrides')) {
-                      setNewAssetDuration(15.0);
-                    } else if (e.target.value.includes('Blazes')) {
-                      setNewAssetDuration(15.0);
-                    } else {
-                      setNewAssetDuration(596.0);
+                    if (e.target.files && e.target.files.length > 0) {
+                      setNewAssetFile(e.target.files[0]);
                     }
                   }}
-                  style={{ background: 'hsl(var(--bg-main))' }}
-                >
-                  <option value="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4">
-                    Adobe Creative Blazes Ad (15s MP4)
-                  </option>
-                  <option value="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4">
-                    Creative Cloud Joyride Intro (15s MP4)
-                  </option>
-                  <option value="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4">
-                    Standard Animated Short (10m MP4)
-                  </option>
-                </select>
+                  required
+                  style={{ marginTop: '8px', width: '100%' }}
+                />
               </div>
 
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '24px' }}>
