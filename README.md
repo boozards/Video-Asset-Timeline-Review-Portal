@@ -40,13 +40,15 @@ The following repository structural routing table provides direct file paths for
 
 | Component / Layer | File Path | Engineering Role & Architecture Highlights |
 | :--- | :--- | :--- |
-| **Worker Thread Pool Config** | `backend/src/main/java/com/adobe/dva/reviewportal/config/AsyncConfig.java` | Defines the customized `ThreadPoolTaskExecutor` provisioning bounded concurrency (`DvaCloudWorker-` prefix) for CPU-bound tasks. |
-| **Asynchronous Orchestrator** | `backend/src/main/java/com/adobe/dva/reviewportal/service/WorkflowService.java` | Handles `@Async @Transactional` multi-task ingestion, invoking native FFmpeg `ProcessBuilder` rendering and audio transcription processing. |
-| **REST Media Controller** | `backend/src/main/java/com/adobe/dva/reviewportal/controller/AssetController.java` | Receives multipart binary payload streams, invokes file storage abstractions, initiates task workflows, and exposes state endpoints. |
-| **Storage Service Layer** | `backend/src/main/java/com/adobe/dva/reviewportal/service/LocalMockStorageServiceImpl.java` | Decoupled local storage abstraction interfacing via dynamic HTTP resource paths (mirrors AWS S3 presigned asset distribution). |
-| **JPA Domain Entities** | `backend/src/main/java/com/adobe/dva/reviewportal/model/WorkflowTask.java` & `VideoAsset.java` | Persistent domain state models implementing serialization-safe lazy relationships via explicit `@JsonIgnore` proxy shielding. |
-| **UI Interactive Canvas** | `frontend/src/App.tsx` | High-fidelity React TypeScript canvas rendering time-anchored seek markers, frame hopping, and concurrent task execution updates. |
-| **Integration Boundaries** | `backend/src/test/java/com/adobe/dva/reviewportal/controller/AssetControllerTest.java` | MockMvc test harness executing test suites over time-coded business boundary clamps and mocked workflow thread isolation. |
+| **Worker Thread Pool Config** | `src/main/java/com/adobe/dva/reviewportal/config/AsyncConfig.java` | Defines the customized `ThreadPoolTaskExecutor` provisioning bounded concurrency (`DvaCloudWorker-` prefix) for CPU-bound tasks. |
+| **Asynchronous Orchestrator** | `src/main/java/com/adobe/dva/reviewportal/service/impl/WorkflowServiceImpl.java` | Handles `@Async @Transactional` multi-task ingestion, invoking native FFmpeg `ProcessBuilder` rendering and audio transcription processing. |
+| **REST Media Controller** | `src/main/java/com/adobe/dva/reviewportal/controller/AssetController.java` | Receives multipart binary streams, delegates to service contracts, and returns decoupled API DTOs. |
+| **Global Error Handling** | `src/main/java/com/adobe/dva/reviewportal/controller/GlobalExceptionHandler.java` | Centralized `@RestControllerAdvice` mapping domain exceptions and upload limits into structured `ApiErrorResponse` JSON. |
+| **Storage Service Layer** | `src/main/java/com/adobe/dva/reviewportal/service/impl/LocalMockStorageServiceImpl.java` | Decoupled local storage abstraction interfacing via dynamic HTTP resource paths (mirrors AWS S3 presigned asset distribution). |
+| **Domain Services** | `src/main/java/com/adobe/dva/reviewportal/service/impl/AssetServiceImpl.java` & `CommentServiceImpl.java` | Encapsulates business logic, DTO transformations, timestamp boundary validations, and transactional state updates. |
+| **JPA Domain Entities** | `src/main/java/com/adobe/dva/reviewportal/model/WorkflowTask.java` & `VideoAsset.java` | Persistent domain state models implementing serialization-safe lazy relationships via explicit `@JsonIgnore` proxy shielding. |
+| **Frontend Composition** | `src/main/frontend/src/App.tsx` & `src/main/frontend/src/components/` | High-fidelity modular React TypeScript architecture with dedicated hooks (`useVideoPlayer`, `useWorkflowPolling`), timeline canvas, and comment panels. |
+| **Integration Boundaries** | `src/test/java/com/adobe/dva/reviewportal/controller/AssetControllerTest.java` | MockMvc test harness executing test suites over time-coded boundary clamps, DTO contracts, and mocked workflow thread isolation. |
 
 ### End-to-End Throughput Architecture
 
@@ -113,20 +115,24 @@ Real-time interactive media collaboration requires sub-millisecond REST queries 
 
 ### Booting Services
 
-**1. Launch Backend Server (Embedded Tomcat / Spring Boot):**
+**1. Launch via All-In-One Dev Script:**
 ```bash
-cd backend
-mvn spring-boot:run -Dnet.bytebuddy.experimental=true
+./scripts/start-dev.sh
 ```
-*(Listens at `http://localhost:8080`. JVM bytecode instrumentation flag enabled for tests and JPA proxy weaving).*
 
-**2. Launch Frontend Application (Vite / React):**
+**2. Launch via Docker Compose (Containerized Production Simulation):**
 ```bash
-cd frontend
-npm install
-npm run dev
+docker compose up --build
 ```
-*(Listens at `http://localhost:5173`).*
+
+**3. Launch Manually:**
+```bash
+# Option A: Run Full-Stack Spring Boot App (API + Bundled UI on Port 8080)
+mvn spring-boot:run -Dnet.bytebuddy.experimental=true
+
+# Option B: Run Frontend with Vite HMR (Port 5173 with proxy to 8080)
+cd src/main/frontend && npm run dev
+```
 
 ### Database Inspection (In-Memory H2 SQL Console)
 - Access UI: `http://localhost:8080/h2-console`
