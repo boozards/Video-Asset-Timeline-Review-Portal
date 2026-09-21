@@ -46,14 +46,14 @@ public class AssetServiceImpl implements AssetService {
     public List<AssetResponse> getAllAssets() {
         return assetRepository.findAll()
                 .stream()
-                .map(AssetResponse::fromEntity)
+                .map(AssetResponse::from)
                 .collect(Collectors.toList());
     }
 
     @Override
     public AssetResponse getAssetById(Long id) {
         return assetRepository.findById(id)
-                .map(AssetResponse::fromEntity)
+                .map(AssetResponse::from)
                 .orElseThrow(() -> new ResourceNotFoundException("Video asset not found with ID: " + id));
     }
 
@@ -67,18 +67,19 @@ public class AssetServiceImpl implements AssetService {
             throw new IllegalArgumentException("Asset name must not be blank.");
         }
 
-        log.info("Creating new media asset project: {}", name);
+        log.info("Creating asset: {}", name);
 
         String extension = "";
-        if (file.getOriginalFilename() != null && file.getOriginalFilename().contains(".")) {
-            extension = file.getOriginalFilename().substring(file.getOriginalFilename().lastIndexOf("."));
+        String originalFilename = file.getOriginalFilename();
+        if (originalFilename != null && originalFilename.contains(".")) {
+            extension = originalFilename.substring(originalFilename.lastIndexOf("."));
         }
-        String fileKey = UUID.randomUUID().toString() + extension;
+        String fileKey = UUID.randomUUID() + extension;
         String publicUrl = storageService.uploadFile(file, fileKey);
 
         VideoAsset asset = VideoAsset.builder()
-                .name(name)
-                .description(description)
+                .name(name.trim())
+                .description(description != null ? description.trim() : "")
                 .videoUrl(publicUrl)
                 .status(AssetStatus.PENDING)
                 .createdAt(LocalDateTime.now())
@@ -86,10 +87,9 @@ public class AssetServiceImpl implements AssetService {
                 .build();
 
         VideoAsset saved = assetRepository.save(asset);
-
         workflowService.executeIngestWorkflow(saved.getId(), fileKey);
 
-        return AssetResponse.fromEntity(saved);
+        return AssetResponse.from(saved);
     }
 
     @Override
@@ -99,10 +99,10 @@ public class AssetServiceImpl implements AssetService {
                 .orElseThrow(() -> new ResourceNotFoundException("Video asset not found with ID: " + id));
 
         if (asset.getStatus() != AssetStatus.FAILED) {
-            throw new WorkflowException("Only failed assets can trigger workflow recovery.");
+            throw new WorkflowException("Only failed assets can be retried.");
         }
 
-        log.info("Retrying failed cloud ingest pipeline for asset ID: {}", id);
+        log.info("Retrying workflow for asset id={}", id);
 
         if (asset.getDescription() != null && asset.getDescription().toLowerCase().contains("fail")) {
             asset.setDescription(asset.getDescription().replaceAll("(?i)fail", "recovered"));
@@ -114,8 +114,8 @@ public class AssetServiceImpl implements AssetService {
         List<WorkflowTask> oldTasks = taskRepository.findByVideoAssetId(id);
         taskRepository.deleteAll(oldTasks);
 
-        workflowService.executeIngestWorkflow(asset.getId(), "retry-not-supported.mp4");
+        workflowService.executeIngestWorkflow(asset.getId(), "retry.mp4");
 
-        return AssetResponse.fromEntity(asset);
+        return AssetResponse.from(asset);
     }
 }

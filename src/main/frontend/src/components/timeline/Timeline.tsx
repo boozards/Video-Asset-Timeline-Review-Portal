@@ -1,19 +1,19 @@
-import React from 'react';
+import type { MouseEvent, RefObject } from 'react';
 import type { Comment } from '../../types/comment.types';
 import { formatTime } from '../../utils/formatters';
 import { TimelineTrack } from './TimelineTrack';
 
 interface TimelineProps {
-  timelineRef: React.RefObject<HTMLDivElement | null>;
+  timelineRef: RefObject<HTMLDivElement | null>;
   currentTime: number;
   duration: number;
   comments: Comment[];
   isReady: boolean;
-  onScrub: (e: React.MouseEvent<HTMLDivElement>) => void;
+  onScrub: (e: MouseEvent<HTMLDivElement>) => void;
   onSeek: (seconds: number) => void;
 }
 
-export const Timeline: React.FC<TimelineProps> = ({
+export function Timeline({
   timelineRef,
   currentTime,
   duration,
@@ -21,7 +21,7 @@ export const Timeline: React.FC<TimelineProps> = ({
   isReady,
   onScrub,
   onSeek,
-}) => {
+}: TimelineProps) {
   const activeDuration = duration > 0 ? duration : 1;
 
   return (
@@ -45,9 +45,9 @@ export const Timeline: React.FC<TimelineProps> = ({
       />
 
       <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '8px', fontSize: '0.75rem', color: 'hsl(var(--text-muted))' }}>
-        <span>Timeline Resolution: Frame-Accurate Scrubbing</span>
-        <span>Total Comments: {comments.length}</span>
+        <span>24.00 fps • Rec. 709</span>
+        <span>{comments.length} marker{comments.length === 1 ? '' : 's'}</span>
       </div>
     </div>
   );
-};
+}

@@ -1,4 +1,3 @@
-import React from 'react';
 import type { Comment } from '../../types/comment.types';
 import { formatTime } from '../../utils/formatters';
 
@@ -7,7 +6,7 @@ interface MarkerTooltipProps {
   positionPercent: number;
 }
 
-export const MarkerTooltip: React.FC<MarkerTooltipProps> = ({ comment, positionPercent }) => {
+export function MarkerTooltip({ comment, positionPercent }: MarkerTooltipProps) {
   return (
     <div className="marker-tooltip" style={{ left: `${positionPercent}%` }}>
       <p className="tooltip-author">{comment.author}</p>
@@ -17,4 +16,4 @@ export const MarkerTooltip: React.FC<MarkerTooltipProps> = ({ comment, positionP
       <p className="tooltip-content">{comment.content}</p>
     </div>
   );
-};
+}

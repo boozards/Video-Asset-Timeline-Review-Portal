@@ -1,4 +1,3 @@
-import React from 'react';
 import { MessageSquare } from 'lucide-react';
 import type { Comment } from '../../types/comment.types';
 import { CommentList } from './CommentList';
@@ -12,18 +11,18 @@ interface CommentPanelProps {
   onAddComment: (author: string, content: string) => Promise<void>;
 }
 
-export const CommentPanel: React.FC<CommentPanelProps> = ({
+export function CommentPanel({
   comments,
   currentTime,
   isReady,
   onSeek,
   onAddComment,
-}) => {
+}: CommentPanelProps) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '60%' }}>
       <div className="panel-header">
         <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <MessageSquare size={14} /> Review Comments
+          <MessageSquare size={14} /> Review Notes
         </span>
         <span style={{ fontSize: '0.75rem', opacity: 0.6 }}>{comments.length}</span>
       </div>
@@ -37,4 +36,4 @@ export const CommentPanel: React.FC<CommentPanelProps> = ({
       />
     </div>
   );
-};
+}

@@ -6,6 +6,7 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "video_assets")
 public class VideoAsset {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -32,7 +33,6 @@ public class VideoAsset {
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
-    // Constructors
     public VideoAsset() {}
 
     public VideoAsset(Long id, String name, String description, String videoUrl, String thumbnailUrl, Double durationInSeconds, AssetStatus status, LocalDateTime createdAt) {
@@ -46,12 +46,10 @@ public class VideoAsset {
         this.createdAt = createdAt;
     }
 
-    // Static Builder Method
     public static VideoAssetBuilder builder() {
         return new VideoAssetBuilder();
     }
 
-    // Getters and Setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
@@ -76,7 +74,6 @@ public class VideoAsset {
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
 
-    // Static Builder Class
     public static class VideoAssetBuilder {
         private Long id;
         private String name;

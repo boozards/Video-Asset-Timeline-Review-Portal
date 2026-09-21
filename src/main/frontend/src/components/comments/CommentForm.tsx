@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { Clock } from 'lucide-react';
 import { formatTime } from '../../utils/formatters';
 
@@ -8,22 +8,22 @@ interface CommentFormProps {
   onAddComment: (author: string, content: string) => Promise<void>;
 }
 
-export const CommentForm: React.FC<CommentFormProps> = ({
+export function CommentForm({
   currentTime,
   disabled,
   onAddComment,
-}) => {
+}: CommentFormProps) {
   const [author, setAuthor] = useState('');
   const [content, setContent] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!content.trim() || disabled) return;
 
     setIsSubmitting(true);
     try {
-      await onAddComment(author.trim() || 'Anonymous Editor', content.trim());
+      await onAddComment(author.trim() || 'Reviewer', content.trim());
       setContent('');
     } finally {
       setIsSubmitting(false);
@@ -37,7 +37,7 @@ export const CommentForm: React.FC<CommentFormProps> = ({
           <input
             type="text"
             className="form-input"
-            placeholder="Your Name (e.g. Lead Editor)"
+            placeholder="Your Name"
             value={author}
             onChange={(e) => setAuthor(e.target.value)}
             disabled={disabled || isSubmitting}
@@ -61,7 +61,7 @@ export const CommentForm: React.FC<CommentFormProps> = ({
           <input
             type="text"
             className="form-input"
-            placeholder="Add comment at current frame..."
+            placeholder="Add note at current frame..."
             value={content}
             onChange={(e) => setContent(e.target.value)}
             required
@@ -74,10 +74,10 @@ export const CommentForm: React.FC<CommentFormProps> = ({
             disabled={disabled || isSubmitting || !content.trim()}
             style={{ padding: '6px 12px', fontSize: '0.75rem' }}
           >
-            {isSubmitting ? 'Adding...' : 'Add'}
+            {isSubmitting ? 'Posting...' : 'Post'}
           </button>
         </div>
       </form>
     </div>
   );
-};
+}

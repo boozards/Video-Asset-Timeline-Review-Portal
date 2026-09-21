@@ -1,19 +1,20 @@
 package com.adobe.dva.reviewportal.model;
 
-import jakarta.persistence.*;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "comments")
 public class Comment {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "video_asset_id", nullable = false)
-    @JsonIgnore // Prevent Jackson from trying to serialize lazy-loading Hibernate proxy
+    @JsonIgnore
     private VideoAsset videoAsset;
 
     @Column(nullable = false)
@@ -28,7 +29,6 @@ public class Comment {
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
-    // Constructors
     public Comment() {}
 
     public Comment(Long id, VideoAsset videoAsset, String author, String content, Double timestampInSeconds, LocalDateTime createdAt) {
@@ -40,12 +40,10 @@ public class Comment {
         this.createdAt = createdAt;
     }
 
-    // Static Builder Method
     public static CommentBuilder builder() {
         return new CommentBuilder();
     }
 
-    // Getters and Setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
@@ -64,7 +62,6 @@ public class Comment {
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
 
-    // Static Builder Class
     public static class CommentBuilder {
         private Long id;
         private VideoAsset videoAsset;

@@ -1,19 +1,20 @@
 package com.adobe.dva.reviewportal.model;
 
-import jakarta.persistence.*;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "workflow_tasks")
 public class WorkflowTask {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "video_asset_id", nullable = false)
-    @JsonIgnore // Prevent Jackson from trying to serialize lazy-loading Hibernate proxy
+    @JsonIgnore
     private VideoAsset videoAsset;
 
     @Enumerated(EnumType.STRING)
@@ -36,7 +37,6 @@ public class WorkflowTask {
     @Column(name = "completed_at")
     private LocalDateTime completedAt;
 
-    // Constructors
     public WorkflowTask() {}
 
     public WorkflowTask(Long id, VideoAsset videoAsset, TaskType type, TaskStatus status, int progressPercentage, String errorMessage, LocalDateTime startedAt, LocalDateTime completedAt) {
@@ -50,12 +50,10 @@ public class WorkflowTask {
         this.completedAt = completedAt;
     }
 
-    // Static Builder Method
     public static WorkflowTaskBuilder builder() {
         return new WorkflowTaskBuilder();
     }
 
-    // Getters and Setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
@@ -80,7 +78,6 @@ public class WorkflowTask {
     public LocalDateTime getCompletedAt() { return completedAt; }
     public void setCompletedAt(LocalDateTime completedAt) { this.completedAt = completedAt; }
 
-    // Static Builder Class
     public static class WorkflowTaskBuilder {
         private Long id;
         private VideoAsset videoAsset;

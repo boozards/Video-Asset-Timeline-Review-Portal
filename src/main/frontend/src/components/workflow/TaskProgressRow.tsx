@@ -1,18 +1,17 @@
-import React from 'react';
 import type { WorkflowTask } from '../../types/workflow.types';
 
 interface TaskProgressRowProps {
   task: WorkflowTask;
 }
 
-export const TaskProgressRow: React.FC<TaskProgressRowProps> = ({ task }) => {
+export function TaskProgressRow({ task }: TaskProgressRowProps) {
   const isFailed = task.status === 'FAILED';
   const isCompleted = task.status === 'COMPLETED';
   const isRunning = task.status === 'RUNNING';
 
   let taskLabel = 'Thumbnail Extraction';
-  if (task.type === 'PROXY_GENERATION') taskLabel = 'Edit Proxy Generation';
-  if (task.type === 'AUDIO_TRANSCRIPTION') taskLabel = 'Speech-to-Text Subtitles';
+  if (task.type === 'PROXY_GENERATION') taskLabel = 'Proxy Generation';
+  if (task.type === 'AUDIO_TRANSCRIPTION') taskLabel = 'Audio Transcription';
 
   return (
     <div className="task-progress-row">
@@ -35,4 +34,4 @@ export const TaskProgressRow: React.FC<TaskProgressRowProps> = ({ task }) => {
       )}
     </div>
   );
-};
+}

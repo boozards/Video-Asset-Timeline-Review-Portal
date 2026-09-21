@@ -1,4 +1,3 @@
-import React from 'react';
 import { Layers } from 'lucide-react';
 import type { VideoAsset } from '../../types/asset.types';
 import { StatusBadge } from '../common/StatusBadge';
@@ -10,7 +9,7 @@ interface MediaCardProps {
   onSelect: (asset: VideoAsset) => void;
 }
 
-export const MediaCard: React.FC<MediaCardProps> = ({ asset, isActive, onSelect }) => {
+export function MediaCard({ asset, isActive, onSelect }: MediaCardProps) {
   return (
     <div 
       className={`media-card ${isActive ? 'active' : ''}`}
@@ -32,4 +31,4 @@ export const MediaCard: React.FC<MediaCardProps> = ({ asset, isActive, onSelect 
       </div>
     </div>
   );
-};
+}

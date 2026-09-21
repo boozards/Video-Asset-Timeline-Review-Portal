@@ -1,4 +1,3 @@
-import React from 'react';
 import { Film } from 'lucide-react';
 import type { VideoAsset } from '../../types/asset.types';
 import { MediaCard } from './MediaCard';
@@ -11,12 +10,12 @@ interface MediaLibraryProps {
   onSelectAsset: (asset: VideoAsset) => void;
 }
 
-export const MediaLibrary: React.FC<MediaLibraryProps> = ({
+export function MediaLibrary({
   assets,
   selectedAsset,
   isLoading,
   onSelectAsset,
-}) => {
+}: MediaLibraryProps) {
   return (
     <section className="dva-panel">
       <div className="panel-header">
@@ -41,4 +40,4 @@ export const MediaLibrary: React.FC<MediaLibraryProps> = ({
       </div>
     </section>
   );
-};
+}

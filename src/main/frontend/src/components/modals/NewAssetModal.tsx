@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { UploadCloud } from 'lucide-react';
 import type { CreateAssetPayload } from '../../types/asset.types';
 
@@ -9,19 +9,19 @@ interface NewAssetModalProps {
   onSubmit: (payload: CreateAssetPayload) => Promise<void>;
 }
 
-export const NewAssetModal: React.FC<NewAssetModalProps> = ({
+export function NewAssetModal({
   isOpen,
   isLoading,
   onClose,
   onSubmit,
-}) => {
+}: NewAssetModalProps) {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [file, setFile] = useState<File | null>(null);
 
   if (!isOpen) return null;
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !file) return;
 
@@ -47,16 +47,16 @@ export const NewAssetModal: React.FC<NewAssetModalProps> = ({
         borderRadius: '12px', width: '480px', padding: '24px', boxShadow: '0 10px 40px rgba(0,0,0,0.5)'
       }}>
         <h3 style={{ fontFamily: 'var(--font-title)', fontSize: '1.2rem', marginBottom: '16px', color: 'white', display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <UploadCloud size={20} style={{ color: 'hsl(var(--primary))' }} /> Register New Asset Project
+          <UploadCloud size={20} style={{ color: 'hsl(var(--primary))' }} /> Upload New Asset
         </h3>
 
         <form onSubmit={handleSubmit}>
           <div className="form-group">
-            <label className="form-label">Asset Project Name</label>
+            <label className="form-label">Asset Name</label>
             <input
               type="text"
               className="form-input"
-              placeholder="e.g. Creative Promo Edit"
+              placeholder="e.g. Rough Cut V2"
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
@@ -65,10 +65,10 @@ export const NewAssetModal: React.FC<NewAssetModalProps> = ({
           </div>
 
           <div className="form-group">
-            <label className="form-label">Project Description</label>
+            <label className="form-label">Description / Notes</label>
             <textarea
               className="form-input"
-              placeholder="Review notes for this video. Tip: Include 'fail' to test backend error handling and retry recovery!"
+              placeholder="Notes or instructions for review..."
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={3}
@@ -78,7 +78,7 @@ export const NewAssetModal: React.FC<NewAssetModalProps> = ({
           </div>
 
           <div className="form-group">
-            <label className="form-label">Select Video File (.mp4, .mov, .webm)</label>
+            <label className="form-label">Video File (.mp4, .mov, .webm)</label>
             <input
               type="file"
               accept="video/*,.mp4,.mov,.webm"
@@ -107,11 +107,11 @@ export const NewAssetModal: React.FC<NewAssetModalProps> = ({
               className="btn btn-primary"
               disabled={isLoading || !name.trim() || !file}
             >
-              {isLoading ? 'Booting Cloud Service...' : 'Create & Ingest'}
+              {isLoading ? 'Uploading...' : 'Upload & Ingest'}
             </button>
           </div>
         </form>
       </div>
     </div>
   );
-};
+}

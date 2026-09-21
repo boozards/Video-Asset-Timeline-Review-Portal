@@ -1,4 +1,3 @@
-import React from 'react';
 import { Layers, HardDrive, RotateCcw } from 'lucide-react';
 import type { VideoAsset } from '../../types/asset.types';
 import type { WorkflowTask } from '../../types/workflow.types';
@@ -12,17 +11,17 @@ interface WorkflowMonitorProps {
   onRetry: () => void;
 }
 
-export const WorkflowMonitor: React.FC<WorkflowMonitorProps> = ({
+export function WorkflowMonitor({
   asset,
   tasks,
   isActionLoading,
   onRetry,
-}) => {
+}: WorkflowMonitorProps) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '40%', borderTop: '1px solid hsl(var(--border-color))', background: 'rgba(0,0,0,0.1)' }}>
       <div className="panel-header">
         <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <Layers size={14} /> DVA Cloud Orchestrator
+          <Layers size={14} /> Processing Pipeline
         </span>
         {asset && <StatusBadge status={asset.status} />}
       </div>
@@ -30,11 +29,11 @@ export const WorkflowMonitor: React.FC<WorkflowMonitorProps> = ({
         {asset ? (
           <>
             <div className="console-title">
-              <HardDrive size={12} /> Active Ingest Pipe Status
+              <HardDrive size={12} /> Ingest Tasks
             </div>
             {tasks.length === 0 ? (
               <div style={{ fontSize: '0.75rem', color: 'hsl(var(--text-muted))', textAlign: 'center', padding: '16px' }}>
-                No tasks are running. Asset is ready for playback.
+                All pipeline tasks complete.
               </div>
             ) : (
               tasks.map(task => <TaskProgressRow key={task.id} task={task} />)
@@ -47,16 +46,16 @@ export const WorkflowMonitor: React.FC<WorkflowMonitorProps> = ({
                 disabled={isActionLoading}
                 style={{ width: '100%', marginTop: '10px', fontSize: '0.75rem', gap: '6px' }}
               >
-                <RotateCcw size={12} /> Retry Failed Operations
+                <RotateCcw size={12} /> Retry Failed Tasks
               </button>
             )}
           </>
         ) : (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: 'hsl(var(--text-dark))', fontSize: '0.75rem' }}>
-            No active project selected.
+            Select an asset to view pipeline progress.
           </div>
         )}
       </div>
     </div>
   );
-};
+}

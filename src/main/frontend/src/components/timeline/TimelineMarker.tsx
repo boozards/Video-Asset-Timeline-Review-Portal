@@ -1,4 +1,3 @@
-import React from 'react';
 import type { Comment } from '../../types/comment.types';
 
 interface TimelineMarkerProps {
@@ -9,13 +8,13 @@ interface TimelineMarkerProps {
   onLeave: () => void;
 }
 
-export const TimelineMarker: React.FC<TimelineMarkerProps> = ({
+export function TimelineMarker({
   comment,
   duration,
   onSeek,
   onHover,
   onLeave,
-}) => {
+}: TimelineMarkerProps) {
   const markerPosPercent = Math.min(100, Math.max(0, (comment.timestampInSeconds / duration) * 100));
 
   return (
@@ -30,4 +29,4 @@ export const TimelineMarker: React.FC<TimelineMarkerProps> = ({
       onMouseLeave={onLeave}
     />
   );
-};
+}

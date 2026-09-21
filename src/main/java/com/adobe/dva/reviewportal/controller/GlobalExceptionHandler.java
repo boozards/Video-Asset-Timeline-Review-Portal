@@ -23,65 +23,60 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ApiErrorResponse> handleNotFound(ResourceNotFoundException ex, HttpServletRequest request) {
         log.warn("Resource not found: {}", ex.getMessage());
-        ApiErrorResponse response = new ApiErrorResponse(
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiErrorResponse(
                 LocalDateTime.now(),
                 HttpStatus.NOT_FOUND.value(),
                 "Not Found",
                 ex.getMessage(),
                 request.getRequestURI()
-        );
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+        ));
     }
 
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public ResponseEntity<ApiErrorResponse> handleMaxUpload(MaxUploadSizeExceededException ex, HttpServletRequest request) {
-        log.error("Payload too large: {}", ex.getMessage());
-        ApiErrorResponse response = new ApiErrorResponse(
+        log.warn("File upload exceeded max size: {}", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE).body(new ApiErrorResponse(
                 LocalDateTime.now(),
                 HttpStatus.PAYLOAD_TOO_LARGE.value(),
                 "Payload Too Large",
-                "Uploaded media file exceeds maximum allowable threshold (1GB).",
+                "Uploaded media file exceeds maximum allowable size (1GB).",
                 request.getRequestURI()
-        );
-        return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE).body(response);
+        ));
     }
 
     @ExceptionHandler({StorageException.class, WorkflowException.class})
     public ResponseEntity<ApiErrorResponse> handleProcessingExceptions(RuntimeException ex, HttpServletRequest request) {
-        log.error("Internal processing error: {}", ex.getMessage(), ex);
-        ApiErrorResponse response = new ApiErrorResponse(
+        log.error("Processing error: {}", ex.getMessage(), ex);
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new ApiErrorResponse(
                 LocalDateTime.now(),
                 HttpStatus.INTERNAL_SERVER_ERROR.value(),
                 "Processing Error",
                 ex.getMessage(),
                 request.getRequestURI()
-        );
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+        ));
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ApiErrorResponse> handleBadRequest(IllegalArgumentException ex, HttpServletRequest request) {
         log.warn("Bad request: {}", ex.getMessage());
-        ApiErrorResponse response = new ApiErrorResponse(
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiErrorResponse(
                 LocalDateTime.now(),
                 HttpStatus.BAD_REQUEST.value(),
                 "Bad Request",
                 ex.getMessage(),
                 request.getRequestURI()
-        );
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+        ));
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiErrorResponse> handleGenericException(Exception ex, HttpServletRequest request) {
-        log.error("Unhandled server exception: {}", ex.getMessage(), ex);
-        ApiErrorResponse response = new ApiErrorResponse(
+        log.error("Unhandled error: {}", ex.getMessage(), ex);
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new ApiErrorResponse(
                 LocalDateTime.now(),
                 HttpStatus.INTERNAL_SERVER_ERROR.value(),
                 "Internal Server Error",
                 "An unexpected internal error occurred.",
                 request.getRequestURI()
-        );
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+        ));
     }
 }

@@ -1,4 +1,3 @@
-import React from 'react';
 import { Play, Pause, RotateCcw } from 'lucide-react';
 import { formatTime } from '../../utils/formatters';
 
@@ -10,13 +9,13 @@ interface VideoControlsProps {
   onJumpBack: () => void;
 }
 
-export const VideoControls: React.FC<VideoControlsProps> = ({
+export function VideoControls({
   isPlaying,
   currentTime,
   duration,
   onPlayPause,
   onJumpBack,
-}) => {
+}: VideoControlsProps) {
   return (
     <div className="playback-controls">
       <button className="control-btn" onClick={onJumpBack} title="Jump back 5s">
@@ -30,4 +29,4 @@ export const VideoControls: React.FC<VideoControlsProps> = ({
       </span>
     </div>
   );
-};
+}

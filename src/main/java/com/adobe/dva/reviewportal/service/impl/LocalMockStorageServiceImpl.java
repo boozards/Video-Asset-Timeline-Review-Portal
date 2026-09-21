@@ -35,10 +35,10 @@ public class LocalMockStorageServiceImpl implements StorageService {
         try {
             Path targetLocation = Paths.get(properties.getUploadDir()).resolve(key);
             Files.copy(file.getInputStream(), targetLocation, StandardCopyOption.REPLACE_EXISTING);
-            log.info("Mock S3 Storage: Saved multipart stream to local key: {}", targetLocation);
+            log.debug("Stored file upload: {}", targetLocation);
             return properties.getBaseUrl() + key;
         } catch (IOException ex) {
-            log.error("Failed to store file {}", key, ex);
+            log.error("Could not store file: {}", key, ex);
             throw new StorageException("Failed to store file " + key, ex);
         }
     }
@@ -48,10 +48,10 @@ public class LocalMockStorageServiceImpl implements StorageService {
         try {
             Path targetLocation = Paths.get(properties.getUploadDir()).resolve(key);
             Files.copy(file.toPath(), targetLocation, StandardCopyOption.REPLACE_EXISTING);
-            log.info("Mock S3 Storage: Copied local artifact to key: {}", targetLocation);
+            log.debug("Stored generated asset: {}", targetLocation);
             return properties.getBaseUrl() + key;
         } catch (IOException ex) {
-            log.error("Failed to copy local file {}", key, ex);
+            log.error("Could not copy file: {}", key, ex);
             throw new StorageException("Failed to copy file " + key, ex);
         }
     }

@@ -1,26 +1,26 @@
-import React, { useState } from 'react';
+import { useState, type MouseEvent, type RefObject } from 'react';
 import type { Comment } from '../../types/comment.types';
 import { TimelineMarker } from './TimelineMarker';
 import { MarkerTooltip } from './MarkerTooltip';
 
 interface TimelineTrackProps {
-  timelineRef: React.RefObject<HTMLDivElement | null>;
+  timelineRef: RefObject<HTMLDivElement | null>;
   currentTime: number;
   duration: number;
   comments: Comment[];
   isReady: boolean;
-  onScrub: (e: React.MouseEvent<HTMLDivElement>) => void;
+  onScrub: (e: MouseEvent<HTMLDivElement>) => void;
   onSeek: (seconds: number) => void;
 }
 
-export const TimelineTrack: React.FC<TimelineTrackProps> = ({
+export function TimelineTrack({
   timelineRef,
   currentTime,
   duration,
   comments,
   onScrub,
   onSeek,
-}) => {
+}: TimelineTrackProps) {
   const [hoveredComment, setHoveredComment] = useState<Comment | null>(null);
   const [tooltipPos, setTooltipPos] = useState({ left: 0 });
 
@@ -51,4 +51,4 @@ export const TimelineTrack: React.FC<TimelineTrackProps> = ({
       )}
     </div>
   );
-};
+}

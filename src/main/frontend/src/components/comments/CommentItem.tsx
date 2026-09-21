@@ -1,4 +1,3 @@
-import React from 'react';
 import { Clock } from 'lucide-react';
 import type { Comment } from '../../types/comment.types';
 import { formatTime } from '../../utils/formatters';
@@ -8,7 +7,7 @@ interface CommentItemProps {
   onSeek: (seconds: number) => void;
 }
 
-export const CommentItem: React.FC<CommentItemProps> = ({ comment, onSeek }) => {
+export function CommentItem({ comment, onSeek }: CommentItemProps) {
   return (
     <div className="comment-item">
       <div className="comment-header">
@@ -25,4 +24,4 @@ export const CommentItem: React.FC<CommentItemProps> = ({ comment, onSeek }) => 
       <p className="comment-body">{comment.content}</p>
     </div>
   );
-};
+}

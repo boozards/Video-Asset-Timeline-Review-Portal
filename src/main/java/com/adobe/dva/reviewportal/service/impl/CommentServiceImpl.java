@@ -33,7 +33,7 @@ public class CommentServiceImpl implements CommentService {
         }
         return commentRepository.findByVideoAssetIdOrderByTimestampInSecondsAsc(assetId)
                 .stream()
-                .map(CommentResponse::fromEntity)
+                .map(CommentResponse::from)
                 .collect(Collectors.toList());
     }
 
@@ -43,7 +43,7 @@ public class CommentServiceImpl implements CommentService {
         VideoAsset asset = assetRepository.findById(assetId)
                 .orElseThrow(() -> new ResourceNotFoundException("Video asset not found with ID: " + assetId));
 
-        Double timestamp = request.getTimestampInSeconds();
+        Double timestamp = request.timestampInSeconds();
         if (timestamp == null || timestamp < 0) {
             timestamp = 0.0;
         }
@@ -51,15 +51,20 @@ public class CommentServiceImpl implements CommentService {
             timestamp = asset.getDurationInSeconds();
         }
 
+        String author = request.author();
+        if (author == null || author.isBlank()) {
+            author = "Reviewer";
+        }
+
         Comment comment = Comment.builder()
                 .videoAsset(asset)
-                .author(request.getAuthor() != null && !request.getAuthor().isBlank() ? request.getAuthor() : "Anonymous Editor")
-                .content(request.getContent() != null ? request.getContent() : "")
+                .author(author.trim())
+                .content(request.content() != null ? request.content().trim() : "")
                 .timestampInSeconds(timestamp)
                 .createdAt(LocalDateTime.now())
                 .build();
 
         Comment saved = commentRepository.save(comment);
-        return CommentResponse.fromEntity(saved);
+        return CommentResponse.from(saved);
     }
 }

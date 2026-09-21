@@ -1,11 +1,11 @@
-import React from 'react';
+import type { RefObject } from 'react';
 import { Film, AlertTriangle, RefreshCw } from 'lucide-react';
 import type { VideoAsset } from '../../types/asset.types';
 import { VideoControls } from './VideoControls';
 
 interface VideoPlayerProps {
   asset: VideoAsset | null;
-  videoRef: React.RefObject<HTMLVideoElement | null>;
+  videoRef: RefObject<HTMLVideoElement | null>;
   isPlaying: boolean;
   currentTime: number;
   duration: number;
@@ -17,7 +17,7 @@ interface VideoPlayerProps {
   onRetryPipeline: () => void;
 }
 
-export const VideoPlayer: React.FC<VideoPlayerProps> = ({
+export function VideoPlayer({
   asset,
   videoRef,
   isPlaying,
@@ -28,14 +28,14 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   onTimeUpdate,
   onLoadedMetadata,
   onRetryPipeline,
-}) => {
+}: VideoPlayerProps) {
   if (!asset) {
     return (
       <div className="video-player-pane">
         <div className="loader-container">
           <Film size={48} style={{ color: 'hsl(var(--text-dark))' }} />
           <span style={{ fontSize: '0.85rem', color: 'hsl(var(--text-muted))' }}>
-            Please select a project to review
+            Select an asset to begin review
           </span>
         </div>
       </div>
@@ -65,32 +65,32 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
       ) : asset.status === 'PROCESSING' ? (
         <div className="loader-container">
           <div className="loader-spinner"></div>
-          <h3 style={{ fontFamily: 'var(--font-title)', fontWeight: 500 }}>Asset is Ingesting...</h3>
-          <span style={{ fontSize: '0.85rem', color: 'hsl(var(--text-muted))', textAlign: 'center', maxWidth: '300px' }}>
-            Adobe cloud services are converting proxy edits and extracting keyframes. Follow progress on the right sidebar.
+          <h3 style={{ fontFamily: 'var(--font-title)', fontWeight: 500 }}>Processing Media Asset...</h3>
+          <span style={{ fontSize: '0.85rem', color: 'hsl(var(--text-muted))', textAlign: 'center', maxWidth: '320px' }}>
+            Generating playback proxies and extracting keyframe thumbnails. Track progress in the pipeline panel.
           </span>
         </div>
       ) : asset.status === 'FAILED' ? (
         <div className="loader-container" style={{ color: 'hsl(var(--status-error))' }}>
           <AlertTriangle size={48} />
-          <h3 style={{ fontFamily: 'var(--font-title)', fontWeight: 500, color: 'white' }}>Ingest Pipeline Failed</h3>
-          <span style={{ fontSize: '0.85rem', color: 'hsl(var(--text-muted))', textAlign: 'center', maxWidth: '300px', marginBottom: '12px' }}>
-            An error occurred during transcoding or rendering. Check task logs to retry.
+          <h3 style={{ fontFamily: 'var(--font-title)', fontWeight: 500, color: 'white' }}>Processing Failed</h3>
+          <span style={{ fontSize: '0.85rem', color: 'hsl(var(--text-muted))', textAlign: 'center', maxWidth: '320px', marginBottom: '12px' }}>
+            An error occurred during transcode or ingest. Check task logs to retry.
           </span>
           <button
             className="btn btn-secondary"
             style={{ borderColor: 'hsl(var(--status-error))', color: 'white' }}
             onClick={onRetryPipeline}
           >
-            <RefreshCw size={14} /> Recover & Retry Pipeline
+            <RefreshCw size={14} /> Retry Processing
           </button>
         </div>
       ) : (
         <div className="loader-container">
           <Film size={48} style={{ color: 'hsl(var(--text-dark))' }} />
-          <span style={{ fontSize: '0.85rem', color: 'hsl(var(--text-muted))' }}>Waiting for Cloud Orchestrator...</span>
+          <span style={{ fontSize: '0.85rem', color: 'hsl(var(--text-muted))' }}>Queued for processing...</span>
         </div>
       )}
     </div>
   );
-};
+}

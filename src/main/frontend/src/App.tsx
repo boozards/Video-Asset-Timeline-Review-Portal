@@ -15,7 +15,6 @@ import { NewAssetModal } from './components/modals/NewAssetModal';
 export default function App() {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  // Domain Hooks
   const {
     assets,
     selectedAsset,
@@ -36,7 +35,6 @@ export default function App() {
     () => fetchAssets(false)
   );
 
-  // Video Playback & Scrubber Hook
   const {
     videoRef,
     timelineRef,
@@ -52,12 +50,9 @@ export default function App() {
 
   return (
     <div className="workspace-container">
-      {/* 1. App Header */}
       <Header onNewProjectClick={() => setIsModalOpen(true)} />
 
-      {/* 2. Main Multi-Panel Workspace */}
       <main className="panels-grid">
-        {/* Left Sidebar: Media Library */}
         <MediaLibrary
           assets={assets}
           selectedAsset={selectedAsset}
@@ -65,7 +60,6 @@ export default function App() {
           onSelectAsset={setSelectedAsset}
         />
 
-        {/* Center Canvas: Video Player & Timeline */}
         <section className="video-workspace">
           <VideoPlayer
             asset={selectedAsset}
@@ -92,7 +86,6 @@ export default function App() {
           />
         </section>
 
-        {/* Right Sidebar: Comments & Workflow Orchestrator */}
         <section className="dva-panel right-sidebar">
           <CommentPanel
             comments={comments}
@@ -111,7 +104,6 @@ export default function App() {
         </section>
       </main>
 
-      {/* 3. New Asset Upload Modal */}
       <NewAssetModal
         isOpen={isModalOpen}
         isLoading={isActionLoading}
